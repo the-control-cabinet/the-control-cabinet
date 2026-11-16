@@ -10,6 +10,7 @@
 - **Protocols:** Modbus RTU and TCP, BACnet/IP, MQTT, Zigbee, Bluetooth LE, RAMSES-II (868 MHz), OpenTherm (design stage), plus SDR surveying of 433/868 MHz.
 - **Engineering method:** every project has a points list or I/O schedule, a test record and an honest issues log. Faults are worked to root cause with evidence; for example, a permanent 5 °C override on both heating controllers was traced through eight tested hypotheses and packet-log analysis.
 - **Commissioning and alarms on live plant (Nov 2026):** two unvented cylinders commissioned with inlet gauges, outlet temperatures and tundish sensors; a weeping relief valve detected and the fix confirmed; left/right sensor swaps found by point-to-point draw tests; a false 5 bar traced to a divider leg; 23 alerts live, with the first [FDD rules](https://github.com/the-control-cabinet/fdd-rules-heating-plant) running on real data.
+- **Protocol-level fault finding upstream (Nov 2026):** a hot water schedule write that reported success but changed nothing was traced from packet captures to a rejected final acknowledgement and a single byte the open-source RAMSES library packs differently from the controllers' own records; reported to the maintainers. Every schedule change is now verified from the controllers' own data ([B10](https://github.com/the-control-cabinet/evohome-heating-controls-ramses-integration/blob/main/docs/B10-schedules-in-home-assistant.md)).
 - **Head-end thinking:** a ~110-integration Home Assistant estate documented as a **BMS integration schedule** (protocol, local vs cloud, read vs write, resilience and command-authority tiers), plus a cyber-security and privacy baseline built on OT principles.
 
 ## Qualifications and training
@@ -26,6 +27,7 @@
 | efixx / Crompton Controls: BMS control panels; 3-phase introduction | ✅ Completed |
 | Manufacturer e-learning: Tridium Niagara, KNX eCampus/ETS, Siemens TIA Portal/PLCSIM, Schneider Electric University, CODESYS | 🚧 In progress |
 | **Niagara 4 Technical Certification Program (TCP)** | 📐 Planned (priority paid course: software access and the credential) |
+| **Trend** (SET, IQ4, 963) | 📐 Planned (alongside the Niagara TCP) |
 
 ## Start here
 
