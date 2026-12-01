@@ -9,9 +9,17 @@
 - **Real systems, not just labs.** A two-controller heating system (18 zones, radiators and underfloor, two unvented cylinders) integrated at radio-protocol level; mains water metered over Modbus RTU and field-calibrated; boiler-plant instrumentation on ESP32 controllers, with a designed OpenTherm control stage (weather compensation + PID, fail-safe changeover); fire/CO alarms interfaced through volt-free contacts; and a virtual pinball cabinet with real 24 V coils, layered protection and live current monitoring.
 - **Protocols:** Modbus RTU and TCP, BACnet/IP, MQTT, Zigbee, Bluetooth LE, RAMSES-II (868 MHz), OpenTherm (design stage), plus SDR surveying of 433/868 MHz.
 - **Engineering method:** every project has a points list or I/O schedule, a test record and an honest issues log. Faults are worked to root cause with evidence; for example, a permanent 5 °C override on both heating controllers was traced through eight tested hypotheses and packet-log analysis.
-- **Commissioning and alarms on live plant (Nov 2026):** two unvented cylinders commissioned with inlet gauges, outlet temperatures and tundish sensors; a weeping relief valve detected and the fix confirmed; left/right sensor swaps found by point-to-point draw tests; a false 5 bar traced to a divider leg; 23 alerts live, with the first [FDD rules](https://github.com/the-control-cabinet/fdd-rules-heating-plant) running on real data.
+- **Commissioning and alarms on live plant (Nov 2026):** two unvented cylinders commissioned with inlet gauges, outlet temperatures and tundish sensors; a weeping relief valve detected and the fix confirmed; left/right sensor swaps found by point-to-point draw tests; a false 5 bar traced to a divider leg; 25 alerts live, with [FDD rules](https://github.com/the-control-cabinet/fdd-rules-heating-plant) running on real data.
 - **Protocol-level fault finding upstream (Nov 2026):** a hot water schedule write that reported success but changed nothing was traced from packet captures to a rejected final acknowledgement and a single byte the open-source RAMSES library packs differently from the controllers' own records; reported to the maintainers. Every schedule change is now verified from the controllers' own data ([B10](https://github.com/the-control-cabinet/evohome-heating-controls-ramses-integration/blob/main/docs/B10-schedules-in-home-assistant.md)).
 - **Head-end thinking:** a ~110-integration Home Assistant estate documented as a **BMS integration schedule** (protocol, local vs cloud, read vs write, resilience and command-authority tiers), plus a cyber-security and privacy baseline built on OT principles.
+
+## Latest (November 2026): what the data found on live plant
+
+- **A slow heating leak measured, not guessed:** a nightly pressure reading corrected to a fixed water temperature gives ~0.05-0.07 bar/day, showed the rate doubling on 18 Nov and following heating hours; suspects ruled out one by one with evidence, and circuits now being isolated to locate it ([heating plant doc 04](https://github.com/the-control-cabinet/heating-plant-monitoring-esphome/blob/main/docs/04-pressure-and-leak-diagnosis.md)).
+- **Short cycling roughly halved by one setting:** boiler states validated against video of the boiler display; starts per degree-day 6.8 → 3.6-3.8 after the pump's minimum speed change ([doc 16](https://github.com/the-control-cabinet/heating-plant-monitoring-esphome/blob/main/docs/16-boiler-states-short-cycling-and-v3.md), [doc 20](https://github.com/the-control-cabinet/heating-plant-monitoring-esphome/blob/main/docs/20-gas-use-vs-weather-and-condensing.md)).
+- **A metering error found from the bill's own formula:** every gas kWh in Home Assistant was ~1.9× high (wrong calorific value); corrected baseline ~11.9 kWh per degree-day, now tracked daily as gas vs expected (M&V).
+- **Head-end resilience:** a plant controller's connection drops traced to Home Assistant itself freezing for 10-11 s every ~10 minutes (one integration), plus the controller's message rate; ~96 % fewer drops after both fixes ([doc 19](https://github.com/the-control-cabinet/heating-plant-monitoring-esphome/blob/main/docs/19-control-room-esp-api-drops.md)).
+- **Hydronic checks from a survey:** ~225 L of system water against the boiler's 8 L expansion vessel; unvented cylinder vessels idle below their pre-charge; a passing relief valve caught by tundish sensors ([doc 22](https://github.com/the-control-cabinet/heating-plant-monitoring-esphome/blob/main/docs/22-system-volume-and-expansion.md)).
 
 ## Qualifications and training
 
@@ -52,7 +60,7 @@ flowchart LR
 
 | Step | Project | Status |
 |---|---|---|
-| A | [Heating plant monitoring](https://github.com/the-control-cabinet/heating-plant-monitoring-esphome) | 🚧 In progress (28 points; both cylinders commissioned; 23-rule alerts package live) |
+| A | [Heating plant monitoring](https://github.com/the-control-cabinet/heating-plant-monitoring-esphome) | 🚧 In progress (30 points; both cylinders commissioned; 25 alerts live; leak hunt and short-cycling KPIs) |
 | B | [HA + Node-RED supervisory layer](https://github.com/the-control-cabinet/ha-node-red-supervisory-layer) | 🚧 In progress (design) |
 | C | [Multi-zone optimum start/stop](https://github.com/the-control-cabinet/optimum-start-stop-supervisory) | 📐 Design stage |
 | D | [PID with anti-hunt: rig exercise](https://github.com/the-control-cabinet/pid-anti-hunt-control-rig) | 📐 Design stage |
@@ -102,15 +110,15 @@ flowchart LR
 | [HA + Node-RED supervisory layer](https://github.com/the-control-cabinet/ha-node-red-supervisory-layer) | 🚧 In progress (design) |
 | [Alarm and trend strategy (living document)](https://github.com/the-control-cabinet/alarm-and-trend-strategy) | 📐 Living document |
 | [Semantic tagging of points (Project Haystack / Brick)](https://github.com/the-control-cabinet/haystack-semantic-tagging) | 📐 Design stage |
-| [Fault detection and diagnostics (FDD) rules](https://github.com/the-control-cabinet/fdd-rules-heating-plant) | 🚧 In progress (F1-F20; short cycling measured) |
+| [Fault detection and diagnostics (FDD) rules](https://github.com/the-control-cabinet/fdd-rules-heating-plant) | ✅ Live (rules F1-F20; running as alerts; short cycling measured) |
 | [Plant-room graphics (BMS-style HMI)](https://github.com/the-control-cabinet/plant-room-graphics-hmi) | 📐 Design stage |
 | [Sequence of operation: heating and DHW (as-is / to-be)](https://github.com/the-control-cabinet/heating-sequence-of-operation) | 📐 Design stage |
 | [O&M manual / handover pack](https://github.com/the-control-cabinet/om-manual-handover-pack) | 🚧 In progress (register, maintenance, records M1-M7) |
 | [HA areas, dashboards and automations (occupant layer)](https://github.com/the-control-cabinet/ha-areas-dashboards-automations) | 📐 Design stage |
 | [Demand-side energy management (tariff, carbon, peak limiting)](https://github.com/the-control-cabinet/demand-side-energy-management) | 📐 Design stage |
 | [Head-end health and availability monitoring](https://github.com/the-control-cabinet/head-end-health-monitoring) | 🚧 Partly live (gateway and Wi-Fi health) |
-| [Home network monitoring – AiMesh + per-device Wi-Fi signal and alerts](https://github.com/the-control-cabinet/home-network-monitoring-aimesh-ha) | ✅ Live (channel trial running) |
-| [Niagara / Tridium familiarisation (#14): the portfolio's devices under a Niagara 4 station](https://github.com/the-control-cabinet/niagara-tridium-familiarisation) | 📐 Design stage (via the Niagara 4 TCP) |
+| [Home network monitoring – AiMesh + per-device Wi-Fi signal and alerts](https://github.com/the-control-cabinet/home-network-monitoring-aimesh-ha) | ✅ Live (channel trial pending) |
+| [Niagara / Tridium familiarisation: the portfolio's devices under a Niagara 4 station](https://github.com/the-control-cabinet/niagara-tridium-familiarisation) | 📐 Design stage (via the Niagara 4 TCP) |
 
 ### Automation level
 | Project | Status |
@@ -119,27 +127,27 @@ flowchart LR
 | [Layered leak detection](https://github.com/the-control-cabinet/layered-leak-detection) | 🚧 Layers 1, 2 and 4 live |
 | [AI vision automations (vision as a sensor)](https://github.com/the-control-cabinet/ai-vision-automations) | ✅ Live (local detection planned) |
 | [Fault diagnosis case study – Evohome permanent 5 °C override](https://github.com/the-control-cabinet/evohome-heating-controls-ramses-integration#4-part-c--fault-case-study-the-permanent-5-c-override) | ✅ Complete |
-| [Tukkari VPin – real-mech cabinet (power, protection, I/O, instrumentation)](https://github.com/the-control-cabinet/tukkari-vpin-real-mech-cabinet) | ✅ Running |
+| [Tukkari VPin – real-mech cabinet (power, protection, I/O, instrumentation)](https://github.com/the-control-cabinet/tukkari-vpin-real-mech-cabinet) | ✅ Proven end to end (dedicated PC built; set-up next) |
 | [Multi-zone optimum start/stop (supervisory, over Evohome/RAMSES-II)](https://github.com/the-control-cabinet/optimum-start-stop-supervisory) | 📐 Design stage |
-| [DIN-rail rig: duty/standby pump rotation + interlocks (#7/#9)](https://github.com/the-control-cabinet/din-rail-rig-duty-standby-interlocks) | 🚧 In progress |
+| [DIN-rail rig: duty/standby pump rotation + interlocks](https://github.com/the-control-cabinet/din-rail-rig-duty-standby-interlocks) | 🚧 In progress |
 | [ESPHome fleet standards (13 controllers)](https://github.com/the-control-cabinet/esphome-fleet-standards) | ✅ Live (documenting) |
 | [PID loop with anti-hunt (DIN-rail rig exercise)](https://github.com/the-control-cabinet/pid-anti-hunt-control-rig) | 📐 Design stage |
 | [OpenTherm boiler control – weather comp + PID, alongside two Evohome controllers](https://github.com/the-control-cabinet/opentherm-boiler-control-esphome) | 📐 Design stage |
 | [Trend IQ411 commissioning](https://github.com/the-control-cabinet/trend-iq411-commissioning) | 📐 Planned (first: SET access via a Trend partner; check the IQ411's BACnet/IP support) |
 | [Lighting and solar-shading control](https://github.com/the-control-cabinet/lighting-and-shading-control) | 📐 Design stage |
-| [PLC re-implementation – all four IEC 61131-3 languages (#13)](https://github.com/the-control-cabinet/plc-reimplementation-iec61131) | 📐 Design stage (software-only; optional S7-1200 DC/DC/DC later) |
+| [PLC re-implementation – all four IEC 61131-3 languages](https://github.com/the-control-cabinet/plc-reimplementation-iec61131) | 📐 Design stage (software-only; optional S7-1200 DC/DC/DC later) |
 
 ### Field level
 | Project | Status |
 |---|---|
-| [Evohome heating controls & HA integration (cloud → RAMSES-II, incl. fault case study)](https://github.com/the-control-cabinet/evohome-heating-controls-ramses-integration) | ✅ Complete |
-| [Heating plant monitoring – boiler, cylinders, safety devices (ESPHome)](https://github.com/the-control-cabinet/heating-plant-monitoring-esphome) | 🚧 In progress (pressure calibrated, tundishes and outlet probe commissioned) |
-| [Mains water metering – Modbus RTU](https://github.com/the-control-cabinet/mains-water-metering-modbus-rtu) | ✅ Complete |
+| [Evohome heating controls & HA integration (cloud → RAMSES-II, incl. fault case study)](https://github.com/the-control-cabinet/evohome-heating-controls-ramses-integration) | ✅ Live |
+| [Heating plant monitoring – boiler, cylinders, safety devices (ESPHome)](https://github.com/the-control-cabinet/heating-plant-monitoring-esphome) | 🚧 In progress (30 points commissioned; leak isolation testing; OpenTherm next) |
+| [Mains water metering – Modbus RTU](https://github.com/the-control-cabinet/mains-water-metering-modbus-rtu) | ✅ Live (calibrated) |
 | [Modbus TCP data collector](https://github.com/the-control-cabinet/modbus-tcp-data-collector) | ✅ Complete |
 | [BACnet/IP network explorer](https://github.com/the-control-cabinet/bacnet-ip-network-explorer) | ✅ Complete (v2 planned: HA BACnet integration against YABE's simulator) |
-| [Fire & CO alarm interface – Aico Ei413 → Shelly → HA](https://github.com/the-control-cabinet/aico-ei413-shelly-ha) | ✅ Complete |
-| [Portable aircon – Tuya data-point map, local control](https://github.com/the-control-cabinet/localtuya-portable-aircon-dp-map) | ✅ Complete |
-| [Zigbee network migration – ZHA → Zigbee2MQTT (93 devices)](https://github.com/the-control-cabinet/zigbee-network-migration-z2m) | ✅ Complete |
+| [Fire & CO alarm interface – Aico Ei413 → Shelly → HA](https://github.com/the-control-cabinet/aico-ei413-shelly-ha) | ✅ Commissioned |
+| [Portable aircon – Tuya data-point map, local control](https://github.com/the-control-cabinet/localtuya-portable-aircon-dp-map) | ✅ Live |
+| [Zigbee network migration – ZHA → Zigbee2MQTT (93 devices)](https://github.com/the-control-cabinet/zigbee-network-migration-z2m) | ✅ Live (migration complete) |
 | [ESP32 BLE presence network](https://github.com/the-control-cabinet/esp32-ble-presence-network) | ✅ Live |
 | [RTL-SDR RF survey – 433/868 MHz](https://github.com/the-control-cabinet/rtl-sdr-rf-exploration) | ✅ Exploratory |
 | [Plant points as a BACnet/IP device](https://github.com/the-control-cabinet/plant-points-bacnet-server) | 📐 Design stage |
