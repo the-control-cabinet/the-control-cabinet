@@ -13,9 +13,9 @@
 - **Protocol-level fault finding upstream (Nov 2026):** a hot water schedule write that reported success but changed nothing was traced from packet captures to a rejected final acknowledgement and a single byte the open-source RAMSES library packs differently from the controllers' own records; reported to the maintainers. Every schedule change is now verified from the controllers' own data ([B10](https://github.com/the-control-cabinet/evohome-heating-controls-ramses-integration/blob/main/docs/B10-schedules-in-home-assistant.md)).
 - **Head-end thinking:** a ~110-integration Home Assistant estate documented as a **BMS integration schedule** (protocol, local vs cloud, read vs write, resilience and command-authority tiers), plus a cyber-security and privacy baseline built on OT principles.
 
-## Latest (November 2026): what the data found on live plant
+## Latest (November-December 2026): what the data found on live plant
 
-- **A slow heating leak measured, not guessed:** a nightly pressure reading corrected to a fixed water temperature gives ~0.05-0.07 bar/day, showed the rate doubling on 18 Nov and following heating hours; suspects ruled out one by one with evidence, and circuits now being isolated to locate it ([heating plant doc 04](https://github.com/the-control-cabinet/heating-plant-monitoring-esphome/blob/main/docs/04-pressure-and-leak-diagnosis.md)).
+- **A slow heating leak measured, not guessed:** a nightly pressure reading corrected to a fixed water temperature gives ~0.05-0.07 bar/day, showed the rate doubling on 18 Nov and following heating hours; suspects ruled out one by one with evidence; a two-night circuit isolation then **placed it on the underfloor side** (2 Dec), with a single-loop test next ([heating plant doc 04](https://github.com/the-control-cabinet/heating-plant-monitoring-esphome/blob/main/docs/04-pressure-and-leak-diagnosis.md)).
 - **Short cycling roughly halved by one setting:** boiler states validated against video of the boiler display; starts per degree-day 6.8 → 3.6-3.8 after the pump's minimum speed change ([doc 16](https://github.com/the-control-cabinet/heating-plant-monitoring-esphome/blob/main/docs/16-boiler-states-short-cycling-and-v3.md), [doc 20](https://github.com/the-control-cabinet/heating-plant-monitoring-esphome/blob/main/docs/20-gas-use-vs-weather-and-condensing.md)).
 - **A metering error found from the bill's own formula:** every gas kWh in Home Assistant was ~1.9× high (wrong calorific value); corrected baseline ~11.9 kWh per degree-day, now tracked daily as gas vs expected (M&V).
 - **Head-end resilience:** a plant controller's connection drops traced to Home Assistant itself freezing for 10-11 s every ~10 minutes (one integration), plus the controller's message rate; ~96 % fewer drops after both fixes ([doc 19](https://github.com/the-control-cabinet/heating-plant-monitoring-esphome/blob/main/docs/19-control-room-esp-api-drops.md)).
@@ -108,9 +108,9 @@ flowchart LR
 | [Smart-home cyber-security & privacy baseline (OT principles)](https://github.com/the-control-cabinet/smart-home-security-baseline) | ✅ Live |
 | [Whole-home energy & utility metering dashboard](https://github.com/the-control-cabinet/home-energy-dashboard) | 📐 Planned |
 | [HA + Node-RED supervisory layer](https://github.com/the-control-cabinet/ha-node-red-supervisory-layer) | 🚧 In progress (design) |
-| [Alarm and trend strategy (living document)](https://github.com/the-control-cabinet/alarm-and-trend-strategy) | 📐 Living document |
+| [Alarm and trend strategy (living document)](https://github.com/the-control-cabinet/alarm-and-trend-strategy) | ✅ Alarm register live: 37 alarms, 33 live, P1-P4 |
 | [Semantic tagging of points (Project Haystack / Brick)](https://github.com/the-control-cabinet/haystack-semantic-tagging) | 📐 Design stage |
-| [Fault detection and diagnostics (FDD) rules](https://github.com/the-control-cabinet/fdd-rules-heating-plant) | ✅ Live (rules F1-F20; running as alerts; short cycling measured) |
+| [Fault detection and diagnostics (FDD) rules](https://github.com/the-control-cabinet/fdd-rules-heating-plant) | ✅ Live (rules F1-F20 running as alerts; fault log of true and false positives) |
 | [Plant-room graphics (BMS-style HMI)](https://github.com/the-control-cabinet/plant-room-graphics-hmi) | 📐 Design stage |
 | [Sequence of operation: heating and DHW (as-is / to-be)](https://github.com/the-control-cabinet/heating-sequence-of-operation) | 📐 Design stage |
 | [O&M manual / handover pack](https://github.com/the-control-cabinet/om-manual-handover-pack) | 🚧 In progress (register, maintenance, records M1-M7) |
@@ -124,7 +124,7 @@ flowchart LR
 | Project | Status |
 |---|---|
 | [Indoor air quality monitoring + demand-controlled ventilation](https://github.com/the-control-cabinet/indoor-air-quality-monitoring) | 🚧 In progress |
-| [Layered leak detection](https://github.com/the-control-cabinet/layered-leak-detection) | 🚧 Layers 1, 2 and 4 live |
+| [Layered leak detection](https://github.com/the-control-cabinet/layered-leak-detection) | ✅ All 5 layers in use (live leak hunt) |
 | [AI vision automations (vision as a sensor)](https://github.com/the-control-cabinet/ai-vision-automations) | ✅ Live (local detection planned) |
 | [Fault diagnosis case study – Evohome permanent 5 °C override](https://github.com/the-control-cabinet/evohome-heating-controls-ramses-integration#4-part-c--fault-case-study-the-permanent-5-c-override) | ✅ Complete |
 | [Tukkari VPin – real-mech cabinet (power, protection, I/O, instrumentation)](https://github.com/the-control-cabinet/tukkari-vpin-real-mech-cabinet) | ✅ Proven end to end (dedicated PC built; set-up next) |
@@ -141,7 +141,7 @@ flowchart LR
 | Project | Status |
 |---|---|
 | [Evohome heating controls & HA integration (cloud → RAMSES-II, incl. fault case study)](https://github.com/the-control-cabinet/evohome-heating-controls-ramses-integration) | ✅ Live |
-| [Heating plant monitoring – boiler, cylinders, safety devices (ESPHome)](https://github.com/the-control-cabinet/heating-plant-monitoring-esphome) | 🚧 In progress (30 points commissioned; leak isolation testing; OpenTherm next) |
+| [Heating plant monitoring – boiler, cylinders, safety devices (ESPHome)](https://github.com/the-control-cabinet/heating-plant-monitoring-esphome) | 🚧 In progress (30 points commissioned; leak placed on the underfloor side; OpenTherm next) |
 | [Mains water metering – Modbus RTU](https://github.com/the-control-cabinet/mains-water-metering-modbus-rtu) | ✅ Live (calibrated) |
 | [Modbus TCP data collector](https://github.com/the-control-cabinet/modbus-tcp-data-collector) | ✅ Complete |
 | [BACnet/IP network explorer](https://github.com/the-control-cabinet/bacnet-ip-network-explorer) | ✅ Complete (v2 planned: HA BACnet integration against YABE's simulator) |
